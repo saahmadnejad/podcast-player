@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Podcasts &amp; Transcripts</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar: Shows -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+          </svg>
+        </span>
+        <span class="brand-title">Podcasts &amp; Transcripts</span>
+      </div>
+
+      <div class="sidebar-section-label">Accent</div>
+      <div id="accent-filters" class="accent-filters"></div>
+
+      <div class="sidebar-section-label">Shows</div>
+      <nav id="shows-list" class="shows-list"></nav>
+
+      <div class="sidebar-footer">
+        <button id="add-show-btn" class="btn btn-secondary btn-full">+ Add Podcast or RSS</button>
+        <button id="proxy-settings-btn" class="btn btn-secondary btn-full" style="margin-top:6px;">Proxy Settings</button>
+      </div>
+    </aside>
+
+    <!-- Middle Column: Episodes -->
+    <section class="episodes-pane">
+      <header class="pane-header">
+        <div class="pane-title-row">
+          <h2 id="current-show-title">All Shows</h2>
+          <button id="refresh-show-btn" class="icon-btn" title="Refresh feed" hidden>&#x21bb;</button>
+        </div>
+        <div class="search-row">
+          <input id="episode-search" type="search" placeholder="Search episodes or transcripts..." />
+        </div>
+        <label class="filter-toggle">
+          <input id="only-transcribed" type="checkbox" />
+          <span>Transcribed only</span>
+        </label>
+      </header>
+      <div id="episodes-list" class="episodes-list"></div>
+    </section>
+
+    <!-- Right Main Stage: Player + Transcript -->
+    <main class="stage">
+      <div id="empty-stage" class="empty-stage">
+        <div class="empty-card">
+          <h3>Pick an episode to listen &amp; shadow</h3>
+          <p>Filter by accent or choose any podcast on the left, pick an episode, and listen with a synchronized, clickable transcript.</p>
+        </div>
+      </div>
+
+      <div id="active-stage" class="active-stage" hidden>
+        <!-- Sticky Player -->
+        <section class="player-card">
+          <div class="player-top">
+            <img id="ep-artwork" class="ep-artwork" src="" alt="" />
+            <div class="ep-meta">
+              <div class="ep-show-row">
+                <span id="ep-show-name" class="ep-show-name"></span>
+                <span id="ep-accent-badge" class="accent-pill" hidden></span>
+                <span id="ep-date" class="ep-date"></span>
+              </div>
+              <h1 id="ep-title" class="ep-title"></h1>
+              <div class="ep-links">
+                <a id="ep-npr-link" href="#" target="_blank" rel="noopener" hidden>Episode Page</a>
+                <a id="ep-official-transcript-link" href="#" target="_blank" rel="noopener" hidden>Official Transcript</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <button id="skip-back-btn" class="ctrl-btn" title="Back 15s">-15s</button>
+            <button id="play-pause-btn" class="play-btn" title="Play / Pause">&#9654;</button>
+            <button id="skip-fwd-btn" class="ctrl-btn" title="Forward 30s">+30s</button>
+
+            <div class="scrubber-wrap">
+              <span id="time-current" class="time-label">0:00</span>
+              <input id="scrubber" type="range" min="0" max="100" value="0" step="0.1" />
+              <span id="time-total" class="time-label">0:00</span>
+            </div>
+
+            <select id="speed-select" class="speed-select" title="Playback speed">
+              <option value="1">1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="1.75">1.75x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+          <audio id="audio-el" preload="metadata"></audio>
+        </section>
+
+        <!-- Transcript / Notes Toolbar -->
+        <div class="transcript-toolbar">
+          <div class="tab-group">
+            <button id="tab-transcript" class="tab-btn active">Transcript</button>
+            <button id="tab-notes" class="tab-btn">Show Notes</button>
+          </div>
+          <div id="transcript-tools" class="transcript-tools">
+            <div class="shadow-controls">
+              <button id="prev-seg-btn" class="btn btn-small" title="Previous sentence ([)">&#9664;</button>
+              <button id="loop-seg-btn" class="btn btn-small" title="Loop current sentence (R) — Shift+click another sentence for A-B phrase loop">&#x1F501; Loop</button>
+              <button id="next-seg-btn" class="btn btn-small" title="Next sentence (])">&#9654;</button>
+              <select id="shadow-gap-select" class="speed-select" title="Pause between repeats for shadowing">
+                <option value="0">Gap: 0s</option>
+                <option value="1">Gap: 1s</option>
+                <option value="2">Gap: 2s</option>
+                <option value="3">Gap: 3s</option>
+              </select>
+              <span id="loop-range-pill" class="loop-pill" hidden></span>
+            </div>
+            <input id="transcript-search" type="search" placeholder="Find in transcript..." />
+            <label class="follow-toggle">
+              <input id="follow-audio" type="checkbox" checked />
+              <span>Follow audio</span>
+            </label>
+            <button id="copy-transcript-btn" class="btn btn-small" hidden>Copy</button>
+          </div>
+        </div>
+
+        <!-- Pinned Transcription Progress -->
+        <div id="transcript-progress" class="transcript-progress" hidden></div>
+
+        <!-- Transcript Body -->
+        <div id="transcript-view" class="transcript-view"></div>
+        <div id="notes-view" class="notes-view" hidden></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Show Modal -->
+  <dialog id="add-show-modal" class="modal">
+    <form method="dialog" id="add-show-form" class="modal-card">
+      <h3>Add Podcast or RSS Feed</h3>
+      <p class="modal-hint">Enter any podcast RSS feed URL, an NPR show ID (e.g. <code>510318</code>), or an <code>npr.org/podcasts/...</code> URL.</p>
+      <input id="add-show-input" type="text" placeholder="https://... or NPR show ID" required />
+      <label class="modal-field-label">
+        <span>Accent</span>
+        <select id="add-show-accent">
+          <option value="">Auto-detect</option>
+          <option value="US">US (American)</option>
+          <option value="UK">UK (British)</option>
+          <option value="AU">AU (Australian)</option>
+          <option value="IE">IE (Irish)</option>
+          <option value="IN">IN (Indian)</option>
+          <option value="NG">NG (Nigerian)</option>
+          <option value="CA">CA (Canadian)</option>
+          <option value="EN">EN (Other English)</option>
+        </select>
+      </label>
+      <p id="add-show-error" class="modal-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-add-show" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="submit-add-show" class="btn btn-primary">Add Show</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Proxy Settings Modal -->
+  <dialog id="proxy-modal" class="modal">
+    <form method="dialog" id="proxy-form" class="modal-card">
+      <h3>Network Proxy Settings</h3>
+      <p class="modal-hint">All RSS feeds, audio downloads/streams, and Whisper model downloads will use this proxy. Leave blank to connect directly.</p>
+      <input id="proxy-url-input" type="text" placeholder="e.g. http://127.0.0.1:10808/ or socks5://127.0.0.1:10808/" />
+      <p id="proxy-status-msg" class="modal-hint" hidden></p>
+      <div class="modal-actions">
+        <button type="button" id="reset-proxy-btn" class="btn btn-secondary">Use Env Default</button>
+        <button type="button" id="cancel-proxy-btn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="save-proxy-btn" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
